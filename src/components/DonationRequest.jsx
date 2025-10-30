@@ -27,7 +27,7 @@ function DonationRequest(){
             const userId = localStorage.getItem('userid');
             const token = localStorage.getItem('token');
             await axios.post(
-                'https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/donationRequest',
+                `${import.meta.env.VITE_REACT_VEL_API_BASE_URL}/donationRequest`,
                 {
                     ...formData,
                     user_id: userId || ''

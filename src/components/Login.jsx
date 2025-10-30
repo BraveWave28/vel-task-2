@@ -8,6 +8,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import "../assets/css/main.css";
 import "../assets/css/auth.css";
 import styles from './Login.module.css';
+import toast from 'react-hot-toast';
 
 function Login() {
 
@@ -20,21 +21,31 @@ function Login() {
         navigate("/signup");
     }
 
+    const baseUrl=import.meta.env.VITE_REACT_VEL_API_BASE_URL;
+    
 
     const onlogin = async (data) => {
         try {
-            const res = await axios.post('https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/login', {
+            const res = await axios.post(`${import.meta.env.VITE_REACT_VEL_API_BASE_URL}/login`, {
                 email: data.user_id,
                 password: data.password
             });
 
             const api = res?.data;
             const payload = api?.response;
+            const er=api?.error;
 
             if (!payload || payload.response !== 'success' || !payload.token) {
                 console.log(api?.error || { message: 'Login failed' });
+                toast.error(er.message);
                 return;
             }
+
+            // const er=api?.error;
+            // toast.error(er.message)
+            // if(Array.isArray(er)&&er.length>1){
+            //     toast.error(er.message);
+            // }
 
             const { token, user } = payload;
             localStorage.setItem('token', token);
@@ -51,6 +62,7 @@ function Login() {
             navigate('/dashboard/bloodbanks');
         } catch (e) {
             console.log('Login error', e);
+            // toast.error(e.message);
         }
     }
 
@@ -71,12 +83,14 @@ function Login() {
                                 <div className="form-group">
                                     <label htmlFor="email">User ID</label>
                                     <input type="text" {...register('user_id',{required:"Please provide user_id"})}  className="form-control" placeholder="User ID"/>
+                                    {errors.email && <small className="text-danger">{errors.email.message}</small>}
                                 </div>
                             </div>
                             <div className="col-12">
                                 <div className="form-group">
                                     <label htmlFor="password">Password</label>
                                     <input type="password"{...register("password",{required:"Please provide password"})}  className="form-control" placeholder="Password"/>
+                                    {errors.password && <small className="text-danger">{errors.password.message}</small>}
                                 </div>
                             </div>
                         </div>

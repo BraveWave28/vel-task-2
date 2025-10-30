@@ -28,7 +28,7 @@ function SearchDonors(){
             if(filters.district) params.set('district', filters.district)
             if(filters.blood_group) params.set('blood_group', filters.blood_group)
 
-            const url = `https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/searchDonars?${params.toString()}`
+            const url = `${import.meta.env.VITE_REACT_VEL_API_BASE_URL}/searchDonars?${params.toString()}`
             const res = await axios.get(url,{
                 headers: token ? { 'Authorization': `Bearer ${token}` } : {}
             })
@@ -51,7 +51,7 @@ function SearchDonors(){
                 const params = new URLSearchParams()
                 params.set('limit','500')
                 params.set('page','1')
-                const url = `https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/searchDonars?${params.toString()}`
+                const url = `${import.meta.env.VITE_REACT_VEL_API_BASE_URL}/searchDonars?${params.toString()}`
                 const res = await axios.get(url,{
                     headers: token ? { 'Authorization': `Bearer ${token}` } : {}
                 })

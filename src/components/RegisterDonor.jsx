@@ -36,7 +36,7 @@ function RegisterDonor(){
             }
 
             const token = localStorage.getItem('token')
-            const res = await axios.post('https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/registerDonar', payload, {
+            const res = await axios.post(`${import.meta.env.VITE_REACT_VEL_API_BASE_URL}/registerDonar`, payload, {
                 headers: token ? { 'Authorization': `Bearer ${token}` } : {}
             })
             const api = res?.data
@@ -117,15 +117,15 @@ function RegisterDonor(){
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="mobile">Mobile Number</label>
-                                        <input type="number" id="mobile" className="form-control" placeholder="Mobile Number" {...register('mobile', { required: true })} />
+                                        <input type="number" id="mobile" className="form-control" placeholder="Mobile Number" {...register('mobile', { required: true, pattern:{value:/^\+?[1-9][0-9]{7,14}$/,message:"Phone number format wrong"} })} />
                                         {errors.mobile && <small className="text-danger">Mobile is required</small>}
                                     </div>
                                 </div>
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="email">Email</label>
-                                        <input type="email" id="email" className="form-control" placeholder="Email" {...register('email', { required: true })} />
-                                        {errors.email && <small className="text-danger">Email is required</small>}
+                                        <input type="email" id="email" className="form-control" placeholder="Email" {...register('email', { required: true , pattern:{value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i ,message:"Email format wrong"} })} />
+                                        {errors.email && <small className="text-danger">{errors.email.message}</small>}
                                     </div>
                                 </div>
 
