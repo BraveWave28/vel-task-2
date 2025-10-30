@@ -32,8 +32,8 @@ function SearchDonors(){
             const res = await axios.get(url,{
                 headers: token ? { 'Authorization': `Bearer ${token}` } : {}
             })
-            const payload = res?.data?.data || res?.data?.response || res?.data
-            const list = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []
+            const payload =res?.data?.response
+            const list =Array.isArray(payload) ? payload : []
             setDonors(list)
         }catch(e){
             setError('Failed to fetch donors')
@@ -55,7 +55,7 @@ function SearchDonors(){
                 const res = await axios.get(url,{
                     headers: token ? { 'Authorization': `Bearer ${token}` } : {}
                 })
-                const payload = res?.data?.data || res?.data?.response || res?.data
+                const payload = res?.data?.response
                 const list = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []
                 const states = Array.from(new Set(list.map(d=> d?.state).filter(Boolean))).sort()
                 const districts = Array.from(new Set(list.map(d=> d?.district).filter(Boolean))).sort()
@@ -66,6 +66,10 @@ function SearchDonors(){
             }catch(e){
                 // Silent; options remain empty
                 console.log('Failed loading master options', e)
+                if(e.response.status === 401){
+                    localStorage.removeItem('token')
+                    window.location.href = '/'
+                }
             }
         })()
         // Load initial donors as well
@@ -163,13 +167,13 @@ function SearchDonors(){
                             <tbody>
                                 {Array.isArray(donors) && donors.length > 0 ? (
                                     donors.map((d, idx) => (
-                                        <tr key={d?.id || d?.donor_id || `${d?.name || d?.donorName || 'donor'}-${idx}`}>
-                                            <td>{d?.fullName || d?.donorName || '-'}</td>
-                                            <td>{d?.blood_group || d?.bloodGroup || '-'}</td>
+                                        <tr key={d?.donorId}>
+                                            <td>{d?.fullName || '-'}</td>
+                                            <td>{d?.bloodGroup || '-'}</td>
                                             <td>{d?.city || '-'}</td>
                                             <td>{d?.district || '-'}</td>
                                             <td>{d?.state || '-'}</td>
-                                            <td>{d?.phone || d?.mobile || d?.contact_number || '-'}</td>
+                                            <td>{d?.mobile|| '-'}</td>
                                         </tr>
                                     ))
                                 ) : (

@@ -8,22 +8,41 @@ function BloodBanks(){
     const [selectedState, setSelectedState] = useState("")
     const [selectedCity, setSelectedCity] = useState("")
 
+    const fetchBloodBanks = async () => {
+        try{
+            const token = localStorage.getItem('token')
+            const response = await axios.get('https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/bloodBanks',{
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            const payload = response?.data?.response
+            setBloodBankList(payload)
+        }catch(error){
+            console.error('Error fetching blood banks:', error)
+        }
+    }
+
     useEffect(()=>{
-        (async()=>{
-            try{
-                const token = localStorage.getItem('token')
-                const response = await axios.get('https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/bloodBanks',{
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                })
-                const payload = response?.data?.data || response?.data?.response || response?.data
-                setBloodBankList(payload)
-            }catch(error){
-                console.error('Error fetching blood banks:', error)
-            }
-        })()
+        fetchBloodBanks()
     },[])
+    
+    const handleDelete = async (bloodBankId) => {
+        if (!bloodBankId) return
+        try{
+            const token = localStorage.getItem('token')
+            const url = `https://blood-bank.veldev.com/Laravel-Blood-Bank/public/api/deleteBloodBank/${bloodBankId}`
+            await axios.delete(url, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            // Refetch blood banks to ensure the list is up to date
+            await fetchBloodBanks()
+        }catch(error){
+            console.error('Error deleting blood bank:', error)
+        }
+    }
     
     const uniqueStates = Array.isArray(bloodBankList)
         ? Array.from(new Set(bloodBankList.map(b => b?.state).filter(Boolean))).sort()
@@ -81,16 +100,16 @@ function BloodBanks(){
                 <tbody>
                     {Array.isArray(bloodBankList) && filteredBanks.length > 0 ? (
                         filteredBanks.map((bank) => (
-                            <tr key={bank?.id || bank?.blood_bank_id || `${bank?.name || bank?.blood_bank_name}-${bank?.contact_number || bank?.phone || ''}`}>
-                                <td>{bank?.blood_bank_name || bank?.name || bank?.bankName || '-'}</td>
-                                <td>{bank?.contact_number || bank?.phone || bank?.mobile || '-'}</td>
+                            <tr key={bank?.bloodBankId}>
+                                <td>{bank?.bankName || '-'}</td>
+                                <td>{bank?.phone ||'-'}</td>
                                 <td>{bank?.city || '-'}</td>
                                 <td>{bank?.state || '-'}</td>
                                 <td>{bank?.address || '-'}</td>
                                 <td>
-                                    <a href="#" className="img-icon">
-                                        <img src={deleteIcon} alt="User"/>
-                                    </a>
+                                    <button type="button" className="img-icon" style={{ backgroundColor: '#fff' }} onClick={() => handleDelete(bank?.id || bank?.blood_bank_id || bank?.bloodBankId)} aria-label="Delete blood bank">
+                                        <img src={deleteIcon} alt="Delete"/>
+                                    </button>
                                 </td>
                             </tr>
                         ))

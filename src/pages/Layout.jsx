@@ -8,10 +8,10 @@ function Layout(){
     const [displayUserId, setDisplayUserId] = useState(localStorage.getItem('userid') || '');
     const navigate = useNavigate();
 
-    useEffect(() => {
-        setDisplayName(localStorage.getItem('name') || '');
-        setDisplayUserId(localStorage.getItem('userid') || '');
-    }, []);
+    // useEffect(() => {
+    //     setDisplayName(localStorage.getItem('name') || '');
+    //     setDisplayUserId(localStorage.getItem('userid') || '');
+    // }, []);
 
     return <>
         <div className={`page-wrapper ${sidebarOpen ? 'active-sidebar' : ''}`} data-page-header>
@@ -53,7 +53,7 @@ function Layout(){
                     <button className="btn btn-outline-red" onClick={() => { localStorage.clear(); navigate('/'); }}>Log out</button>
                 </div>
             </div>
-            <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)}></div>
+            <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)}></div> 
 
             <main className="main-wrapper">
                 <header className="header">
@@ -66,7 +66,7 @@ function Layout(){
                         <div className="right-area">
                             <div className="profile-card">
                                 <div className="img-area">
-                                    {/* Replace with your user image if needed */}
+                                    {/*user image*/}
                                 </div>
                                 <div className="user-details-area">
                                     <p className="username">{displayName || 'User'}</p>

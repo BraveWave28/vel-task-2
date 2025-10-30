@@ -1,5 +1,5 @@
 import{useForm} from 'react-hook-form'
-import { useContext, useEffect } from 'react';
+import { useContext } from 'react';
 import { mycontext } from '../contextapi/context';
 import {Navigate, useNavigate} from "react-router-dom"
 import BloodBanks from './BloodBanks';
@@ -7,14 +7,9 @@ import axios from 'axios'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "../assets/css/main.css";
 import "../assets/css/auth.css";
+import styles from './Login.module.css';
 
 function Login() {
-    useEffect(() => {
-        document.body.classList.add('auth-body');
-        return () => {
-            document.body.classList.remove('auth-body');
-        };
-    }, []);
 
     const {setuser, setrole} = useContext(mycontext);
     const navigate = useNavigate();
@@ -52,7 +47,7 @@ function Login() {
             setuser(token);
             setrole(user?.userType ?? '');
 
-            axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+           
             navigate('/dashboard/bloodbanks');
         } catch (e) {
             console.log('Login error', e);
@@ -60,7 +55,7 @@ function Login() {
     }
 
     return <>
-    <div>
+    <div className={styles.page}>
         <div className="auth-wrapper">
         <div className="card auth-card">
             <div className="card-body">

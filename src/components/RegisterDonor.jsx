@@ -1,32 +1,38 @@
 import React, { useState } from 'react'
 import axios from 'axios'
+import { useForm } from 'react-hook-form'
 
 function RegisterDonor(){
     const [submitting, setSubmitting] = useState(false)
     const [message, setMessage] = useState("")
+    const { register, handleSubmit, reset, formState: { errors } } = useForm({
+        defaultValues: {
+            full_name: '',
+            gender: '1',
+            dob: '',
+            blood_group: 'A+',
+            mobile: '',
+            email: '',
+            state: '',
+            district: '',
+            city: '',
+            donation_date: '',
+            preference: '',
+            donated_previously: '',
+            agree: false,
+            following: ''
+        }
+    })
 
-    const onSubmit = async (e) => {
-        e.preventDefault()
-        setMessage("")
+
+    const onSubmit = async (data) => {
+        setMessage("") 
         setSubmitting(true)
         try{
-            const form = e.currentTarget
-            const formData = new FormData(form)
             const payload = {
                 user_id: localStorage.getItem('userid') || '',
-                full_name: formData.get('full_name') || '',
-                gender: formData.get('gender') || '',
-                dob: formData.get('dob') || '',
-                blood_group: formData.get('blood_group') || '',
-                mobile: formData.get('mobile') || '',
-                email: formData.get('email') || '',
-                state: formData.get('state') || '',
-                district: formData.get('district') || '',
-                city: formData.get('city') || '',
-                donation_date: formData.get('donation_date') || '',
-                preference: formData.get('preference') || '',
-                donated_previously: formData.get('donated_previously') || '',
-                agree_to_contact: formData.get('agree') ? 1 : 0,
+                ...data,
+                agree_to_contact: data.agree ? 1 : 0,
             }
 
             const token = localStorage.getItem('token')
@@ -35,9 +41,9 @@ function RegisterDonor(){
             })
             const api = res?.data
             const response = api?.response || api
-            if(response?.response === 'success' || response?.success){
+            if(response?.response === 'success' || response?.success){ 
                 setMessage('Donor registered successfully')
-                form.reset()
+                reset()
             }else{
                 setMessage(response?.message || api?.error?.message || 'Registration failed')
             }
@@ -58,7 +64,7 @@ function RegisterDonor(){
         <div className="container px-0">
             <div className="card">
                 <div className="card-body">
-                    <form onSubmit={onSubmit}>
+                    <form onSubmit={handleSubmit(onSubmit)}>
                         <div className="container form-container">
                             <div className="row">
                                 <h6 className="my-3 w-100">Personal Details</h6>
@@ -66,13 +72,14 @@ function RegisterDonor(){
                                 <div className="col-lg-8">
                                     <div className="form-group">
                                         <label htmlFor="full_name">Full Name</label>
-                                        <input type="text" name="full_name" id="full_name" className="form-control" placeholder="Full Name" />
+                                        <input type="text" id="full_name" className="form-control" placeholder="Full Name" {...register('full_name', { required: true })} />
+                                        {errors.full_name && <small className="text-danger">Full name is required</small>}
                                     </div>
                                 </div>
                                 <div className="col-lg-4">
                                     <div className="form-group">
                                         <label htmlFor="gender">Gender</label>
-                                        <select name="gender" id="gender" className="form-select">
+                                        <select id="gender" className="form-select" {...register('gender', { required: true })}>
                                             <option value="1">Male</option>
                                             <option value="2">Female</option>
                                             <option value="3">Other</option>
@@ -83,14 +90,15 @@ function RegisterDonor(){
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="dob">Date of Birth</label>
-                                        <input type="date" name="dob" id="dob" className="form-control" />
+                                        <input type="date" id="dob" className="form-control" {...register('dob', { required: true })} />
+                                        {errors.dob && <small className="text-danger">DOB is required</small>}
                                     </div>
                                 </div>
 
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="blood_group">Blood Group</label>
-                                        <select name="blood_group" id="blood_group" className="form-select">
+                                        <select id="blood_group" className="form-select" {...register('blood_group', { required: true })}>
                                             <option value="A+">A+</option>
                                             <option value="A-">A-</option>
                                             <option value="B+">B+</option>
@@ -100,6 +108,7 @@ function RegisterDonor(){
                                             <option value="AB+">AB+</option>
                                             <option value="AB-">AB-</option>
                                         </select>
+                                        {errors.blood_group && <small className="text-danger">Blood group is required</small>}
                                     </div>
                                 </div>
 
@@ -108,13 +117,15 @@ function RegisterDonor(){
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="mobile">Mobile Number</label>
-                                        <input type="number" name="mobile" id="mobile" className="form-control" placeholder="Mobile Number" />
+                                        <input type="number" id="mobile" className="form-control" placeholder="Mobile Number" {...register('mobile', { required: true })} />
+                                        {errors.mobile && <small className="text-danger">Mobile is required</small>}
                                     </div>
                                 </div>
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="email">Email</label>
-                                        <input type="email" name="email" id="email" className="form-control" placeholder="Email" />
+                                        <input type="email" id="email" className="form-control" placeholder="Email" {...register('email', { required: true })} />
+                                        {errors.email && <small className="text-danger">Email is required</small>}
                                     </div>
                                 </div>
 
@@ -123,19 +134,22 @@ function RegisterDonor(){
                                 <div className="col-lg-4">
                                     <div className="form-group">
                                         <label htmlFor="state">State</label>
-                                        <input type="text" name="state" id="state" className="form-control" placeholder="State" />
+                                        <input type="text" id="state" className="form-control" placeholder="State" {...register('state', { required: true })} />
+                                        {errors.state && <small className="text-danger">State is required</small>}
                                     </div>
                                 </div>
                                 <div className="col-lg-4">
                                     <div className="form-group">
                                         <label htmlFor="district">District</label>
-                                        <input type="text" name="district" id="district" className="form-control" placeholder="District" />
+                                        <input type="text" id="district" className="form-control" placeholder="District" {...register('district', { required: true })} />
+                                        {errors.district && <small className="text-danger">District is required</small>}
                                     </div>
                                 </div>
                                 <div className="col-lg-4">
                                     <div className="form-group">
                                         <label htmlFor="city">City</label>
-                                        <input type="text" name="city" id="city" className="form-control" placeholder="City" />
+                                        <input type="text" id="city" className="form-control" placeholder="City" {...register('city', { required: true })} />
+                                        {errors.city && <small className="text-danger">City is required</small>}
                                     </div>
                                 </div>
 
@@ -144,13 +158,13 @@ function RegisterDonor(){
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="donation_date">Last Date of Donation</label>
-                                        <input type="date" name="donation_date" id="donation_date" className="form-control" />
+                                        <input type="date" id="donation_date" className="form-control" {...register('donation_date')} />
                                     </div>
                                 </div>
                                 <div className="col-lg-6">
                                     <div className="form-group">
                                         <label htmlFor="preference">Donation Preference</label>
-                                        <select name="preference" id="preference" className="form-control">
+                                        <select id="preference" className="form-control" {...register('preference')}>
                                             <option value="">Select Donation preference</option>
                                             <option value="Preference1">Preference1</option>
                                             <option value="Preference2">Preference2</option>
@@ -164,13 +178,14 @@ function RegisterDonor(){
                                         <label>Have you donated previously</label>
                                         <div>
                                             <div className="form-check form-check-inline">
-                                                <input className="form-check-input" type="radio" name="donated_previously" id="donated_previously_1" value="1" />
+                                                <input className="form-check-input" type="radio" id="donated_previously_1" value="1" {...register('donated_previously', { required: true })} />
                                                 <label className="form-check-label" htmlFor="donated_previously_1">Yes</label>
                                             </div>
                                             <div className="form-check form-check-inline">
-                                                <input className="form-check-input" type="radio" name="donated_previously" id="donated_previously_2" value="2" />
+                                                <input className="form-check-input" type="radio" id="donated_previously_2" value="2" {...register('donated_previously', { required: true })} />
                                                 <label className="form-check-label" htmlFor="donated_previously_2">No</label>
                                             </div>
+                                            {errors.donated_previously && <div><small className="text-danger">Please choose an option</small></div>}
                                         </div>
                                     </div>
                                 </div>
@@ -180,15 +195,15 @@ function RegisterDonor(){
                                         <label>In the last six months have you had any of the following?</label>
                                         <div>
                                             <div className="form-check form-check-inline">
-                                                <input className="form-check-input" type="radio" name="following" id="following_1" value="1" />
+                                                <input className="form-check-input" type="radio" id="following_1" value="1" {...register('following')} />
                                                 <label className="form-check-label" htmlFor="following_1">Tattooing</label>
                                             </div>
                                             <div className="form-check form-check-inline">
-                                                <input className="form-check-input" type="radio" name="following" id="following_2" value="2" />
+                                                <input className="form-check-input" type="radio" id="following_2" value="2" {...register('following')} />
                                                 <label className="form-check-label" htmlFor="following_2">Piercing</label>
                                             </div>
                                             <div className="form-check form-check-inline">
-                                                <input className="form-check-input" type="radio" name="following" id="following_3" value="3" />
+                                                <input className="form-check-input" type="radio" id="following_3" value="3" {...register('following')} />
                                                 <label className="form-check-label" htmlFor="following_3">Dental extraction</label>
                                             </div>
                                         </div>
@@ -197,7 +212,7 @@ function RegisterDonor(){
 
                                 <div className="col-12">
                                     <div className="form-check">
-                                        <input className="form-check-input" type="checkbox" id="agree" />
+                                        <input className="form-check-input" type="checkbox" id="agree" {...register('agree')} />
                                         <label className="form-check-label" htmlFor="agree">I agree to be contacted by blood banks, SBTCs and NBTC</label>
                                     </div>
                                 </div>

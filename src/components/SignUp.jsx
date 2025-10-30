@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import{useForm} from 'react-hook-form'
 import {Navigate, useNavigate} from "react-router-dom"
 import axios from 'axios'
 
 import "../assets/css/main.css";
 import "../assets/css/auth.css";
+import styles from './SignUp.module.css';
 
 function SignUp() {
 
@@ -18,12 +19,7 @@ function SignUp() {
         navigate("/");
     }
 
-  useEffect(() => {
-    document.body.classList.add('auth-body');
-    return () => {
-      document.body.classList.remove('auth-body');
-    };
-  }, []);
+  
 
   const onSubmit = async (data) => {
     setServerError("");
@@ -56,7 +52,7 @@ function SignUp() {
   };
 
   return <>
-    <div>
+    <div className={styles.page}>
         <div className="auth-wrapper">
         <div className="card auth-card">
             <div className="card-body">
